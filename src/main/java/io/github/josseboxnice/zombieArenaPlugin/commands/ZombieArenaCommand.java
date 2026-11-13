@@ -10,6 +10,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
+import org.bukkit.GameMode;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -46,11 +47,13 @@ public class ZombieArenaCommand implements BasicCommand {
       case "player" -> {
         RoleSwitcherManager.saveState(player, "admin", plugin);
         RoleSwitcherManager.loadState(player, "player", plugin);
+        player.setGameMode(GameMode.ADVENTURE);
         player.sendRichMessage("<green>Successfully changed role to player!");
       }
       case "admin" -> {
         RoleSwitcherManager.saveState(player, "player", plugin);
         RoleSwitcherManager.loadState(player, "admin", plugin);
+        player.setGameMode(GameMode.CREATIVE);
         player.sendRichMessage("<green>Successfully changed role to admin!");
       }
       default -> {

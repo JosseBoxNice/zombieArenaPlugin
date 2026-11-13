@@ -58,12 +58,6 @@ public class RoleSwitcherManager {
       e.printStackTrace();
       return;
     }
-
-    if (role.equals("admin")) {
-      player.sendRichMessage("<green>Admin state saved succesfully!");
-    } else {
-      player.sendRichMessage("<green>Player state saved succesfully!");
-    }
   }
 
   public static String getState(Player player, JavaPlugin plugin) {
@@ -123,7 +117,6 @@ public class RoleSwitcherManager {
 
       try {
         config.save(playerFile);
-        player.sendRichMessage("<green>Ender Chest saved succesfully!");
       } catch (IOException e) {
         e.printStackTrace();
       }
