@@ -1,3 +1,2 @@
 clearItemsOnDeath: true
-allowDroppingItems: true
-dropXPOnDeath: false
+biggerEChest: true

@@ -1,15 +1,24 @@
 package io.github.josseboxnice.zombieArenaPlugin;
 
+import java.util.List;
+
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType.SlotType;
-import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import io.github.josseboxnice.zombieArenaPlugin.commands.ZombieArenaCommand;
+import net.kyori.adventure.text.Component;
 
 public final class ZombieArenaPlugin extends JavaPlugin implements Listener {
   @Override
@@ -43,12 +52,37 @@ public final class ZombieArenaPlugin extends JavaPlugin implements Listener {
   }
 
   @EventHandler
-  public void onPlayerDead(PlayerDeathEvent event) {
-    if (this.getConfig().getBoolean("clearItemsOnDeath")) {
-      event.getDrops().clear();
+  public void onInteract(PlayerInteractEvent event) {
+    if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+      if (event.getClickedBlock().getType() == Material.ENDER_CHEST) {
+        Player player = event.getPlayer();
+
+        // Cancel vanilla interaction
+        event.setCancelled(true);
+
+        // Determine size based on config
+        int rows = 3; // Default
+        if (this.getConfig().getBoolean("biggerEChest"))
+          rows = 6;
+
+        // Create custom inventory
+        Inventory chest = Bukkit.createInventory(null, rows * 9, Component.text("Ender Chest"));
+
+        // Load and set items from storage
+        List<?> eChestContents = RoleSwitcherManager.getEChestContents(player, this);
+        chest.setContents(eChestContents.toArray(new ItemStack[0]));
+
+        // Open the custom GUI
+        player.openInventory(chest);
+      }
     }
-    if (!this.getConfig().getBoolean("dropXPOnDeath")) {
-      event.setShouldDropExperience(false);
+  }
+
+  @EventHandler
+  public void onInventoryClose(InventoryCloseEvent event) {
+    if (event.getView().title().equals(Component.text("Ender Chest"))) {
+
+      RoleSwitcherManager.saveEChest(event.getInventory(), event.getPlayer(), this);
     }
   }
 }

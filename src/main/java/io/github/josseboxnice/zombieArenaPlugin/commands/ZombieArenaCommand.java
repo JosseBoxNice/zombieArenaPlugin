@@ -27,50 +27,36 @@ public class ZombieArenaCommand implements BasicCommand {
   public void execute(final CommandSourceStack source, final String[] args) {
     CommandSender sender = source.getSender();
 
-    if (args.length == 0) {
-      sender.sendRichMessage("<red>Usage: /zombiearena role");
+    Player player = null;
+    try {
+      player = source.getPlayerOrThrow();
+    } catch (CommandSyntaxException e) {
+      sender.sendPlainMessage("Only players can use this command");
       return;
     }
 
-    if (args[0].equals("role")) {
+    String currentState = RoleSwitcherManager.getState(player, plugin);
 
-      if (args.length == 1) {
-        sender.sendRichMessage("<red>Usage: /zombiearena role <player | admin>");
-        return;
-      }
-
-      Player player = null;
-      try {
-        player = source.getPlayerOrThrow();
-      } catch (CommandSyntaxException e) {
-        sender.sendPlainMessage("Only players can use this command");
-        return;
-      }
-
-      String currentState = RoleSwitcherManager.getState(player, plugin);
-
-      if (args[1].equals(currentState)) {
-        player.sendRichMessage("<red>Can't change from " + args[1] + " -> " + args[1] + "!");
-        return;
-      }
-
-      switch (args[1]) {
-        case "player" -> {
-          RoleSwitcherManager.saveState(player, "admin", plugin);
-          RoleSwitcherManager.loadState(player, "player", plugin);
-        }
-        case "admin" -> {
-          RoleSwitcherManager.saveState(player, "player", plugin);
-          RoleSwitcherManager.loadState(player, "admin", plugin);
-        }
-        default -> {
-          source.getSender().sendRichMessage("<red>Invalid role! Use player or admin.");
-          return;
-        }
-      }
-    } else {
-      source.getSender().sendRichMessage("<red>Usage: /zombiearena role");
+    if (args[1].equals(currentState)) {
+      player.sendRichMessage("<red>Can't change from " + args[1] + " -> " + args[1] + "!");
       return;
+    }
+
+    switch (args[1]) {
+      case "player" -> {
+        RoleSwitcherManager.saveState(player, "admin", plugin);
+        RoleSwitcherManager.loadState(player, "player", plugin);
+        player.sendRichMessage("<green>Successfully changed role to player!");
+      }
+      case "admin" -> {
+        RoleSwitcherManager.saveState(player, "player", plugin);
+        RoleSwitcherManager.loadState(player, "admin", plugin);
+        player.sendRichMessage("<green>Successfully changed role to admin!");
+      }
+      default -> {
+        source.getSender().sendRichMessage("<red>Invalid role! Use player or admin.");
+        return;
+      }
     }
   }
 
