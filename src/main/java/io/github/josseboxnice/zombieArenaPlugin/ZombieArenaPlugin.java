@@ -17,7 +17,8 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType.SlotType;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import io.github.josseboxnice.zombieArenaPlugin.commands.ZombieArenaCommand;
+import io.github.josseboxnice.zombieArenaPlugin.commands.AdminCommand;
+import io.github.josseboxnice.zombieArenaPlugin.commands.PlayerCommand;
 import net.kyori.adventure.text.Component;
 
 public final class ZombieArenaPlugin extends JavaPlugin implements Listener {
@@ -25,8 +26,8 @@ public final class ZombieArenaPlugin extends JavaPlugin implements Listener {
   public void onEnable() {
     saveDefaultConfig();
 
-    this.registerCommand("zombiearena", new ZombieArenaCommand(this));
-    this.registerCommand("za", new ZombieArenaCommand(this));
+    this.registerCommand("player", new PlayerCommand(this));
+    this.registerCommand("admin", new AdminCommand(this));
 
     Bukkit.getPluginManager().registerEvents(this, this);
   }
@@ -53,6 +54,10 @@ public final class ZombieArenaPlugin extends JavaPlugin implements Listener {
 
   @EventHandler
   public void onInteract(PlayerInteractEvent event) {
+    if (Bukkit.getPluginManager().isPluginEnabled("BiggerEnderChest")) {
+      return;
+    }
+
     if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
       if (event.getClickedBlock().getType() == Material.ENDER_CHEST) {
         Player player = event.getPlayer();
@@ -80,6 +85,10 @@ public final class ZombieArenaPlugin extends JavaPlugin implements Listener {
 
   @EventHandler
   public void onInventoryClose(InventoryCloseEvent event) {
+    if (Bukkit.getPluginManager().isPluginEnabled("BiggerEnderChest")) {
+      return;
+    }
+
     if (event.getView().title().equals(Component.text("Ender Chest"))) {
 
       RoleSwitcherManager.saveEChest(event.getInventory(), event.getPlayer(), this);
