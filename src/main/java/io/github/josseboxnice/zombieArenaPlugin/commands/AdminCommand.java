@@ -41,7 +41,7 @@ public class AdminCommand implements BasicCommand {
 
     RoleSwitcherManager.saveState(player, "player", plugin);
     RoleSwitcherManager.loadState(player, "admin", plugin);
-    player.setGameMode(GameMode.ADVENTURE);
+    player.setGameMode(GameMode.CREATIVE);
     player.sendRichMessage("<green>Successfully changed role to admin!");
   }
 
