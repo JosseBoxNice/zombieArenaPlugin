@@ -19,7 +19,7 @@ plugins {
 }
 
 group = "io.github.josseboxnice"
-version = "1.0.2"
+version = "1.0.3"
 
 tasks {
     register<Copy>("copyBiggerEnderChest") {
